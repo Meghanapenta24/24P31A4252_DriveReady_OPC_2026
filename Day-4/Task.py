@@ -1,133 +1,242 @@
-!pip install -q langchain langchain-groq gspread
+
+# Install required libraries
+!pip install -q langchain langchain-groq gspread pydantic
 
 import os
 from google.colab import userdata, auth
+
+# API Configuration
 os.environ["GROQ_API_KEY"] = userdata.get("GROQ_API_KEY")
+
 from langchain_groq import ChatGroq
+
 llm = ChatGroq(
     model="openai/gpt-oss-120b",
     temperature=0.2,
     max_retries=3
 )
+
+# Google Sheets Configuration
 auth.authenticate_user()
+
 import gspread
 from google.auth import default
+
 creds, _ = default()
 gc = gspread.authorize(creds)
-sh = gc.create("assistant for SmartTrip Travel Planner")
+
+sh = gc.create("BookNest Customer Order Requests")
 ws = sh.sheet1
+
 ws.append_row([
-    "name", "destination", "travel_date",
-    "days", "budget", "activities", "total"
+    "name",
+    "book_title",
+    "quantity",
+    "unit_price",
+    "total",
+    "order_status"
 ])
-print("Sheet ready:", sh.url)
 
+print("Google Sheet ready:", sh.url)
+
+# Pydantic and LangChain Imports
 from typing import Literal
-from pydantic import BaseModel,Field
+from pydantic import BaseModel, Field
 from langchain.tools import tool
-MENU = {"goa": 30000, "kerala": 40000, "tamil nadu": 20000, "manali": 25000, "ooty": 35000}
-HOURS = {"goa": "Beaches : 24 hours, Fort Aguada: 9:30AM t0 3: 00PM, Sinquerim Fort: 10:00AM to 4:00PM, Cabo de Rama: 11:00AM to 5:30PM",
-         "kerala": "Munnar tea gardens: Daytime visits, Alleppey backwaters: Depends on boat schedule",
-         "manali": "Hadimba Temple: 8:00 AM to 6:00 PM, Solang Valley: Daytime visits",
-         "ooty": "Botanical Garden: 7:00 AM to 6:30 PM, Ooty Lake: 9:00 AM to 6:00 PM",
-          "tamil nadu": "Meenakshi Amman Temple: 5:00 AM to 12:30 PM and 4:00 PM to 10:00 PM, Marina Beach: Open access"}
-class TravelPlan(BaseModel):
-    """A travel plan collected from a user's chat message."""
-    name: str = Field(description="User's first name")
-    destination: Literal[
-        "goa","kerala","manali", "ooty", "tamil nadu"
-    ] = Field(description="Travel destination")
-    days: int = Field(description="Number of travel days", ge=1)
-    travel_date: str = Field(description="Travel starting date")
-    budget: int = Field(description="Total travel budget in rupees", ge=1)
-    activities: str = Field(description="Activities the user wants to enjoy")
 
+# Book Catalog
+BOOKS = {
+    "python basics": {"price": 450, "stock": 8},
+    "java fundamentals": {"price": 500, "stock": 5},
+    "the alchemist": {"price": 350, "stock": 10},
+    "atomic habits": {"price": 550, "stock": 6},
+    "rich dad poor dad": {"price": 400, "stock": 4},
+    "think like a programmer": {"price": 600, "stock": 3},
+    "wings of fire": {"price": 300, "stock": 7},
+    "deep work": {"price": 450, "stock": 5},
+    "the psychology of money": {"price": 500, "stock": 6},
+    "harry potter and the philosopher's stone": {
+        "price": 650, "stock": 2
+    }
+}
+
+# Pydantic Order Model
+BookTitle = Literal[
+    "python basics",
+    "java fundamentals",
+    "the alchemist",
+    "atomic habits",
+    "rich dad poor dad",
+    "think like a programmer",
+    "wings of fire",
+    "deep work",
+    "the psychology of money",
+    "harry potter and the philosopher's stone"
+]
+
+class BookOrder(BaseModel):
+    """Validate customer order details."""
+
+    name: str = Field(description="Customer's name")
+    book_title: BookTitle = Field(
+        description="Book title in the BookNest catalog, in lowercase"
+    )
+    quantity: int = Field(
+        description="Number of copies requested",
+        ge=1
+    )
+
+# Tool 1: Get Book Price
 @tool
-def get_price(destination: str) -> str:
-    """Get the estimated travel budget for a destination.
+def get_price(book_title: str, quantity: int = 1) -> str:
+    """Get the price and total cost of a book.
+
     Args:
-        destination: Travel destination, e.g. goa, kerala or ooty.
+        book_title: Name of the book.
+        quantity: Number of copies.
     """
-    price = MENU.get(destination.lower().strip())
-    if price is None:
-        return f"'{destination}' is not available. We have: {', '.join(MENU)}."
-    return f"Estimated budget for {destination} = Rs {price}"
-@tool
-def get_hours(destination: str) -> str:
-    """Get tourist attraction visiting hours for a destination."""
-    hours = HOURS.get(destination.lower().strip())
-    if hours is None:
-        return f"No visiting hours available for {destination}."
-    return f"Visiting information for {destination}: {hours}"
-@tool
-def log_travel_plan(
-    name: str,
-    destination: str,
-    days: int,
-    travel_date: str,
-    budget: int,
-    activities: str
-) -> str:
-    """Save a confirmed travel plan to the Google Sheet."""
-    try:
-        plan = TravelPlan(
-            name=name,
-            destination=destination.lower().strip(),
-            days=days,
-            travel_date=travel_date,
-            budget=budget,
-            activities=activities
-        )
-    except Exception as e:
-        return f"Could not save the travel plan: {e}"
-    total = MENU[plan.destination]
-    ws.append_row([
-        plan.name,
-        plan.destination,
-        plan.travel_date,
-        plan.days,
-        plan.budget,
-        plan.activities,
-        total
-    ])
-    return f"Saved travel plan for {plan.name}: {plan.destination}, {plan.days} days, Rs {total} estimated destination budget."
+    book = BOOKS.get(book_title.lower().strip())
 
+    if book is None:
+        return f"'{book_title}' is not available in our catalog."
+
+    if quantity < 1:
+        return "Quantity must be at least one."
+
+    total = book["price"] * quantity
+
+    return (
+        f"{book_title}: ₹{book['price']} per copy. "
+        f"Total for {quantity} copies = ₹{total}."
+    )
+
+# Tool 2: Get Book Stock
+@tool
+def get_stock(book_title: str) -> str:
+    """Check the available stock of a book.
+
+    Args:
+        book_title: Name of the book.
+    """
+    book = BOOKS.get(book_title.lower().strip())
+
+    if book is None:
+        return f"'{book_title}' is not available in our catalog."
+
+    return (
+        f"{book_title}: {book['stock']} copies "
+        "currently available."
+    )
+
+# Tool 3: Log Customer Order
+@tool
+def log_order(
+    name: str,
+    book_title: BookTitle,
+    quantity: int
+) -> str:
+    """Save a customer order request to Google Sheets.
+
+    Only use this tool after the customer has confirmed
+    that they want to submit the order request.
+    """
+
+    try:
+        order = BookOrder(
+            name=name,
+            book_title=book_title.lower().strip(),
+            quantity=quantity
+        )
+
+        book = BOOKS[order.book_title]
+
+        if order.quantity > book["stock"]:
+            return (
+                f"Only {book['stock']} copies of "
+                f"{order.book_title} are available. "
+                "Please reduce the quantity."
+            )
+
+        total = book["price"] * order.quantity
+
+        ws.append_row([
+            order.name,
+            order.book_title,
+            order.quantity,
+            book["price"],
+            total,
+            "Request submitted - awaiting confirmation"
+        ])
+
+        return (
+            f"Order request saved for {order.name}. "
+            f"Book: {order.book_title}. "
+            f"Quantity: {order.quantity}. "
+            f"Total: ₹{total}. "
+            "The request is awaiting bookstore confirmation."
+        )
+
+    except Exception as e:
+        return f"Could not save the order request: {e}"
+
+# Create AI Agent
 from langchain.agents import create_agent
-SYSTEM = """You are the assistant for SmartTrip Travel Planner.
+
+SYSTEM = """You are the AI assistant for BookNest Bookstore.
+
 Facts:
-- We help users plan trips.
-- We suggest tourist attractions, activities and travel tips.
-- We provide budget-friendly travel suggestions.
-- Users should share their destination and travel dates.
+- BookNest is a small bookstore.
+- We sell programming, fiction, finance,
+  educational and self-development books.
+- We help customers find books and submit order requests.
+- Use the available tools for prices and stock information.
+
 Rules:
-- Never invent flight or hotel prices.
-- Never guarantee weather conditions.
-- If information is unavailable, clearly say so.
-- Consider the user's budget when suggesting trips.
+- Never invent book prices or stock quantities.
+- Always use get_price to calculate book costs.
+- Use get_stock to check book availability.
+- Never save an order without the customer's explicit confirmation.
+- Before saving, collect the customer's name, book title and quantity.
+- Show the order details and ask the customer to confirm.
+- Only call log_order after the customer confirms.
+- Never claim an order is confirmed or paid.
+- If a book is unavailable, clearly say so.
+
 Format:
 - Reply politely in under 60 words.
 - Use simple English.
-- Give suggestions in bullet points when needed.
+- Be friendly and helpful.
 """
+
 agent = create_agent(
     model=llm,
-    tools=[get_price, get_hours, log_travel_plan],
+    tools=[get_price, get_stock, log_order],
     system_prompt=SYSTEM
 )
+
+# Chat Function with Conversation History
 history = []
+
 def chat(text: str) -> str:
     global history
+
     try:
         result = agent.invoke({
             "messages": history + [
                 {"role": "user", "content": text}
             ]
         })
+
         history = result["messages"]
+
         return history[-1].content
+
     except Exception as e:
         print("Agent error:", e)
-        return "Sorry, I'm a little busy. Please try again in a minute."
-print(chat("Can we plan a trip to Manali for this weekend?"))
-print(chat("How much will it cost to travel to Manali and what are the famous places there?"))
-print(chat("Save my travel plan."))
+        return "Sorry, I'm a little busy. Please try again."
+
+# Test the BookNest Agent
+print(chat("Do you have Python Basics?"))
+print(chat("What is the price of two copies?"))
+print(chat("How many copies of Atomic Habits are available?"))
+print(chat("I want to order two copies of Atomic Habits. My name is Meghana."))
