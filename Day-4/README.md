@@ -1,20 +1,20 @@
-# Day-4 - SmartTrip Travel Planner
+# Day 4 – BookNest AI Bookstore Assistant
 
 ## Task
-To create a SmartTrip Travel Planner using an AI agent. It helps users plan trips, know the budget and save trip details in Google Sheets.
+Create a BookNest AI Bookstore Assistant using an AI agent. It helps customers find book prices, check book availability, get book information and save customer order requests in Google Sheets.
 
 ## Implementation
 
 - Installed the required libraries.
 - Connected the Groq API using the API key.
 - Used the ChatGroq model.
-- Connected Google Sheets with Colab.
-- Created a Google Sheet to save trip details.
-- Used Pydantic to check the travel plan details.
+- Connected Google Sheets with Google Colab.
+- Created a Google Sheet to save customer order requests.
+- Used Pydantic to validate customer order details.
 - Created three tools:
-  - `get_price()` – To check the trip budget.
-  - `get_hours()` – To get visiting time details.
-  - `log_travel_plan()` – To save trip details in Google Sheets.
+  - `get_price()` – To check book prices and calculate the total cost.
+  - `get_stock()` – To check book availability and stock quantities.
+  - `log_order()` – To save customer order requests in Google Sheets.
 - Created an AI agent using `create_agent()`.
 - Used a chat function to interact with the agent.
 - Added error handling for API problems.
@@ -26,8 +26,8 @@ To create a SmartTrip Travel Planner using an AI agent. It helps users plan trip
 3. Add the Groq API key in Colab Secrets.
 4. Connect your Google account.
 5. Run all the cells.
-6. Ask questions to the SmartTrip Travel Planner.
-7. Check Google Sheets to see the saved trip details.
+6. Ask questions to the BookNest AI assistant.
+7. Check Google Sheets to see the saved order requests.
 
 ## Learning Outcome
 
