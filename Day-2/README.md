@@ -1,37 +1,55 @@
-# Day 2 – BookNest AI Bookstore Assistant
+# Day 2 – BookNest AI Assistant
 
-## Task
-Improve the BookNest AI chatbot by learning prompt engineering, conversation memory, JSON handling, and important Python concepts.
+This folder contains my Day 2 AI Agents Workshop tasks, adapted for BookNest, a bookstore business.
 
-## Implementation
-Day 2 focuses on making the BookNest AI chatbot more useful and reliable by improving the way it communicates with customers.
+## Topics Covered
 
-The following concepts are covered:
+1. **Prompt Parts** – Understanding Role, Facts, Rules, and Format in system prompts.
+2. **Few-Shot Learning** – Classifying customer messages using examples.
+3. **JSON Output** – Extracting customer order details and converting them into JSON.
+4. **Conversation Memory** – Maintaining limited conversation history using `MAX_TURNS`.
+5. **Building a BookNest AI Assistant** – Creating a bookstore chatbot that answers questions about books, prices, categories, and availability.
 
-- **Messages and Roles:** Understanding system, user, and assistant messages.
-- **System Prompt:** Defining the chatbot's role, bookstore facts, rules, and response format.
-- **Few-shot Prompting:** Using example customer questions and answers to guide the chatbot.
-- **JSON Handling:** Converting the BookNest book catalog into JSON format and Python dictionaries.
-- **Conversation Memory:** Maintaining chat history so the chatbot can remember previous customer messages.
-- **Python Dictionaries:** Storing book names and prices using key-value pairs.
-- **Functions and Type Hints:** Creating reusable functions with clear inputs and outputs.
-- **Decorators:** Logging function calls using a Python decorator.
-- **Exception Handling:** Handling API rate-limit and connection errors without stopping the chatbot.
+## Business Overview
 
-The chatbot provides book information, answers customer questions, and calculates book prices based on the selected title and quantity.
+BookNest is a fictional bookstore located in Rajahmundry, Andhra Pradesh, India.
 
-## How to Run
-1. Open Google Colab.
-2. Install the required OpenAI Python library.
-3. Add the Groq API key to Colab Secrets.
-4. Execute the Python code cells.
-5. Test the chatbot with different bookstore-related questions.
-6. Type `exit`, `bye`, or `quit` to stop the chatbot.
+The AI assistant helps customers:
+- Find books from the catalogue.
+- Check book prices and availability.
+- Get information about book categories.
+- Submit questions about book orders.
 
 ## Technologies Used
+
 - Python
-- Google Colab
+- OpenAI Python SDK
 - Groq API
-- OpenAI Python Library
 - JSON
-- Large Language Models (LLM)
+- Python Functions and Decorators
+
+## How to Run
+
+1. Install the required library:
+
+   `pip install openai`
+
+2. Set your Groq API key as the `GROQ_API_KEY` environment variable.
+
+3. Run the Python file:
+
+   `python task.py`
+
+4. Select a task from the main menu.
+
+## Learning Outcomes
+
+- Understand the different parts of a system prompt.
+- Learn how few-shot examples guide AI responses.
+- Generate and parse JSON output.
+- Understand conversation history and memory limitations.
+- Build a basic AI customer-support assistant for a bookstore.
+
+## Project
+
+**BookNest – AI-Powered Bookstore Assistant**
