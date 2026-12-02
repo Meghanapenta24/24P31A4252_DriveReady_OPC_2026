@@ -9,6 +9,9 @@ This repository contains my daily tasks, Python source code, implementations, an
 - Day-1 – Daily task and implementation
 - Day-2 – Daily task and implementation
 - Day-3 – Daily task and implementation
+- Day-4 - Daily task and implementation
+- Day-5 - Daily task and implementation
+- Day-6 - Daily task and implementation
 
 ## Technologies Used
 
